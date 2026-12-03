@@ -100,8 +100,7 @@ type DirectoryCache struct {
 	// records whose NodeID matches — so a live node can never evict
 	// its OWN member/role/reach entries and emit a self-referential
 	// tombstone that later suppresses its own re-announcement. Empty
-	// string disables the exemption (backward compatible for tests
-	// and consumers that don't set it). Set-once at startup, then
+	// string disables the exemption. Set-once at startup, then
 	// read lock-free under c.inMemMu's existing read paths in eviction.
 	localNodeID string
 
@@ -129,16 +128,6 @@ type DirectoryCache struct {
 	// Lock discipline: read+write under c.inMemMu, same as every other
 	// map on this struct.
 	gossipLivenessOverrides map[string]bool
-
-	// Map fields that alias the store's own maps, read directly by this
-	// package's tests (cache_test.go). With the default MemoryCacheStore they
-	// point to the store's internal maps; for any other CacheStore they are nil.
-	members      map[string]map[string]lad.MemberRecord
-	roles        map[string]map[string]lad.RoleRecord
-	reach        map[string]map[string]lad.ReachRecord
-	latency      map[string]lad.LatencyRecord
-	lastGossipAt map[string]time.Time
-	tombstones   map[string]lad.Record
 
 	// lamportClock — local Lamport timestamp. Atomic so the
 	// max-then-increment dance on every Apply call does not require
@@ -601,16 +590,6 @@ func NewDirectoryCache(stores ...CacheStore) *DirectoryCache {
 		store:         store,
 		identityViews: make(map[string]map[string]lad.IdentityView),
 		liveAt:        make(map[string]liveMark),
-	}
-
-	// Alias the map fields the package's tests read to a MemoryCacheStore's maps.
-	if ms, ok := store.(*MemoryCacheStore); ok {
-		dc.members = ms.Members
-		dc.roles = ms.Roles
-		dc.reach = ms.Reach
-		dc.latency = ms.Latency
-		dc.lastGossipAt = ms.LastGossipAt
-		dc.tombstones = ms.Tombstones
 	}
 
 	return dc

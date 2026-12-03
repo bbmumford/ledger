@@ -13,8 +13,7 @@ import (
 // MemoryCacheStore implements CacheStore using in-memory maps.
 // It does NOT use its own locking — DirectoryCache's c.inMemMu is authoritative.
 type MemoryCacheStore struct {
-	// Exported for DirectoryCache backward-compatibility with tests that
-	// access the maps directly via the DirectoryCache struct fields.
+	// The maps hold the records, keyed as the CacheStore methods describe.
 	Members      map[string]map[string]lad.MemberRecord
 	Roles        map[string]map[string]lad.RoleRecord
 	Reach        map[string]map[string]lad.ReachRecord

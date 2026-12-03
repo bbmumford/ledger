@@ -19,15 +19,27 @@ func TestNewDirectoryCache(t *testing.T) {
 	if cache == nil {
 		t.Fatal("NewDirectoryCache returned nil")
 	}
-	if cache.members == nil {
+	ms := memoryStore(t, cache)
+	if ms.Members == nil {
 		t.Error("members map should be initialized")
 	}
-	if cache.roles == nil {
+	if ms.Roles == nil {
 		t.Error("roles map should be initialized")
 	}
-	if cache.reach == nil {
+	if ms.Reach == nil {
 		t.Error("reach map should be initialized")
 	}
+}
+
+// memoryStore returns the MemoryCacheStore NewDirectoryCache gives c, whose
+// maps the tests read and seed directly under c.inMemMu.
+func memoryStore(t *testing.T, c *DirectoryCache) *MemoryCacheStore {
+	t.Helper()
+	ms, ok := c.Store().(*MemoryCacheStore)
+	if !ok {
+		t.Fatalf("store is %T, want *MemoryCacheStore", c.Store())
+	}
+	return ms
 }
 
 func TestDirectoryCacheApplyMember(t *testing.T) {
@@ -453,7 +465,7 @@ func TestEvictExpired(t *testing.T) {
 	// Manually insert reach records: one expired, one valid.
 	// We bypass storeReach (which now rejects expired) by writing directly.
 	cache.inMemMu.Lock()
-	cache.reach["tenant-1"] = map[string]lad.ReachRecord{
+	memoryStore(t, cache).Reach["tenant-1"] = map[string]lad.ReachRecord{
 		"node-old": {
 			Partition: "tenant-1",
 			NodeID:    "node-old",
@@ -492,7 +504,7 @@ func TestEvictExpiredCleansEmptyPartitionMaps(t *testing.T) {
 
 	// Insert a single expired record for a partition.
 	cache.inMemMu.Lock()
-	cache.reach["tenant-gone"] = map[string]lad.ReachRecord{
+	memoryStore(t, cache).Reach["tenant-gone"] = map[string]lad.ReachRecord{
 		"node-1": {
 			Partition: "tenant-gone",
 			NodeID:    "node-1",
@@ -504,7 +516,7 @@ func TestEvictExpiredCleansEmptyPartitionMaps(t *testing.T) {
 	cache.EvictExpired()
 
 	cache.inMemMu.RLock()
-	_, exists := cache.reach["tenant-gone"]
+	_, exists := memoryStore(t, cache).Reach["tenant-gone"]
 	cache.inMemMu.RUnlock()
 	if exists {
 		t.Error("Expected empty tenant map to be removed after eviction")
@@ -525,7 +537,7 @@ func TestStoreReachRejectsExpired(t *testing.T) {
 	}
 
 	cache.inMemMu.RLock()
-	count := len(cache.reach["tenant-1"])
+	count := len(memoryStore(t, cache).Reach["tenant-1"])
 	cache.inMemMu.RUnlock()
 	if count != 0 {
 		t.Errorf("Expected expired record to be rejected, but %d records stored", count)
@@ -575,7 +587,7 @@ func TestDumpSkipsExpiredReach(t *testing.T) {
 
 	// Manually insert: one expired, one valid.
 	cache.inMemMu.Lock()
-	cache.reach["tenant-1"] = map[string]lad.ReachRecord{
+	memoryStore(t, cache).Reach["tenant-1"] = map[string]lad.ReachRecord{
 		"node-expired": {
 			Partition: "tenant-1",
 			NodeID:    "node-expired",
@@ -609,7 +621,7 @@ func TestStartStopEviction(t *testing.T) {
 
 	// Insert an expired record directly.
 	cache.inMemMu.Lock()
-	cache.reach["tenant-1"] = map[string]lad.ReachRecord{
+	memoryStore(t, cache).Reach["tenant-1"] = map[string]lad.ReachRecord{
 		"node-1": {
 			Partition: "tenant-1",
 			NodeID:    "node-1",
@@ -627,7 +639,7 @@ func TestStartStopEviction(t *testing.T) {
 	cache.StopEviction()
 
 	cache.inMemMu.RLock()
-	count := len(cache.reach["tenant-1"])
+	count := len(memoryStore(t, cache).Reach["tenant-1"])
 	cache.inMemMu.RUnlock()
 	if count != 0 {
 		t.Errorf("Expected expired record to be evicted by background sweep, but %d remain", count)
