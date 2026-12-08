@@ -235,7 +235,8 @@ type ReachRecord struct {
 }
 
 // ReachDeltaSchemaFlag marks a ReachRecord body as a reach-layer delta
-// (address ops) rather than a full snapshot. Matches reach.DeltaSchemaFlag.
+// (address ops) rather than a full snapshot. It is the one delta flag: reach
+// sets it on the deltas it publishes and reads it to tell them apart.
 const ReachDeltaSchemaFlag uint16 = 0x8000
 
 // IsReachDelta reports whether the body behind a ReachRecord is a delta.
