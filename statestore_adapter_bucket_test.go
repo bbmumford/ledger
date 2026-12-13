@@ -8,18 +8,18 @@ package ledger_test
 import (
 	"testing"
 
-	"github.com/bbmumford/whisper"
+	sgossip "github.com/bbmumford/swarm/gossip"
 )
 
-// The adapter answers whisper's two bucket extensions over the same records
+// The adapter answers swarm gossip's two bucket extensions over the same records
 // its Fingerprint summarises: the buckets XOR to the fingerprint, and every
 // bucket selected serves the whole snapshot.
 func TestCacheStateStore_BucketsSummariseTheSameRecords(t *testing.T) {
 	a, _ := twoCachesWithTheSameMembers(t)
 	s := adapterOver(a)
 
-	var _ whisper.BucketFingerprintProvider = s
-	var _ whisper.BucketRecordsProvider = s
+	var _ sgossip.BucketFingerprintProvider = s
+	var _ sgossip.BucketRecordsProvider = s
 
 	var xor uint64
 	for _, d := range s.BucketDigest(16) {

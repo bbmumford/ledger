@@ -9,17 +9,17 @@ import (
 	"hash/fnv"
 	"time"
 
-	"github.com/bbmumford/whisper"
+	sgossip "github.com/bbmumford/swarm/gossip"
 )
 
 // CacheStateStore wraps a DirectoryCache-like store to implement
-// whisper.StateStore so the native G1 exchange handler can drive
+// sgossip.StateStore so the native G1 exchange handler can drive
 // delta-sync and full-sync transfers without knowing about Record
 // structure. Records travel as opaque bytes; the supplied marshal /
 // unmarshal funcs bridge Record↔wire format at the adapter boundary.
 //
 // Fingerprint, BucketDigest and RecordsInBuckets summarise and serve the
-// cache's records through a whisper.RecordSet built from Dump on each call,
+// cache's records through a sgossip.RecordSet built from Dump on each call,
 // keyed and summarised by Record.ContentHash. The content hash leaves out the
 // signature and the receive time, so two caches holding the same records
 // agree even though DirectoryCache.Dump re-signs every record with the local
@@ -37,7 +37,7 @@ type CacheStateStore struct {
 }
 
 // NewCacheStateStore returns a StateStore adapter suitable for
-// whisper.WithG1Store. marshal and unmarshal are called once per
+// loom's directory gossip WithG1Store. marshal and unmarshal are called once per
 // record transferred; callers typically use the same codec that
 // their G1Codec uses on the envelope boundary.
 func NewCacheStateStore(
@@ -55,12 +55,12 @@ func NewCacheStateStore(
 	}
 }
 
-// recordSet is the cache's current records as a whisper.RecordSet, each
+// recordSet is the cache's current records as a sgossip.RecordSet, each
 // under its content hash. A record that fails to marshal is left out so a
 // single malformed entry does not starve the rest; it is then also left out
 // of the summary, so Fingerprint describes exactly what Snapshot serves.
-func (s *CacheStateStore) recordSet() *whisper.RecordSet {
-	set := whisper.NewRecordSet()
+func (s *CacheStateStore) recordSet() *sgossip.RecordSet {
+	set := sgossip.NewRecordSet()
 	for _, rec := range s.cache.Dump() {
 		data, err := s.marshal(rec)
 		if err != nil {
@@ -85,7 +85,7 @@ func (s *CacheStateStore) Snapshot() [][]byte {
 
 // Delta returns the snapshot. DirectoryCache.DumpSince keeps a record only
 // when a time the record carries (a member's CreatedAt, a role's Updated)
-// is after since, while whisper passes the local time of the last exchange
+// is after since, while the G1 exchange passes the local time of the last exchange
 // with the peer, so a record created before that exchange but received
 // after it would never be sent.
 func (s *CacheStateStore) Delta(_ time.Time) [][]byte {
@@ -114,9 +114,9 @@ func (s *CacheStateStore) Apply(data []byte) error {
 
 // Verify interface compliance.
 var (
-	_ whisper.StateStore                = (*CacheStateStore)(nil)
-	_ whisper.BucketFingerprintProvider = (*CacheStateStore)(nil)
-	_ whisper.BucketRecordsProvider     = (*CacheStateStore)(nil)
+	_ sgossip.StateStore                = (*CacheStateStore)(nil)
+	_ sgossip.BucketFingerprintProvider = (*CacheStateStore)(nil)
+	_ sgossip.BucketRecordsProvider     = (*CacheStateStore)(nil)
 )
 
 // RecordFingerprint computes an FNV-1a fingerprint of a record for dedup.
