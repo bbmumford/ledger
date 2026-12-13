@@ -202,18 +202,22 @@ func (a ReachAddress) DialAddress() string {
 
 // ReachRecord mirrors the ReachSet schema plus derived metrics.
 type ReachRecord struct {
-	Partition     string         `json:"partition"`
-	NodeID        string         `json:"nodeId"`
-	Seq           uint64         `json:"seq"`
-	Addresses     []ReachAddress `json:"addrs"`
-	Region        string         `json:"region"` // Hosting region (e.g., "iad", "us-east-1")
-	NATType       string         `json:"natType"`
-	NATObserved   string         `json:"natObserved"`
-	LatencyMillis int64          `json:"latencyMs"`
-	Availability  float64        `json:"availability"`
-	LoadFactor    float64        `json:"loadFactor"` // 0.0 (idle) to 1.0 (overloaded)
-	ExpiresAt     time.Time      `json:"expiresAt"`
-	UpdatedAt     time.Time      `json:"ts"`
+	Partition string         `json:"partition"`
+	NodeID    string         `json:"nodeId"`
+	Seq       uint64         `json:"seq"`
+	Addresses []ReachAddress `json:"addrs"`
+	Region    string         `json:"region"` // Hosting region (e.g., "iad", "us-east-1")
+	// NATMapping and NATFiltering are the node's RFC 5780 NAT classification,
+	// one behaviour per axis: 0 unknown, 1 endpoint-independent, 2
+	// address-dependent, 3 address-and-port-dependent. Zero on both axes is an
+	// unclassified node.
+	NATMapping    uint8     `json:"natMapping,omitempty"`
+	NATFiltering  uint8     `json:"natFiltering,omitempty"`
+	LatencyMillis int64     `json:"latencyMs"`
+	Availability  float64   `json:"availability"`
+	LoadFactor    float64   `json:"loadFactor"` // 0.0 (idle) to 1.0 (overloaded)
+	ExpiresAt     time.Time `json:"expiresAt"`
+	UpdatedAt     time.Time `json:"ts"`
 
 	// SchemaVersion lets the cache detect delta-encoded bodies (bit 15
 	// set) and skip applying them — deltas are an address-change
