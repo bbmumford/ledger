@@ -181,7 +181,7 @@ type RoleRecord struct {
 type ReachAddress struct {
 	Host  string `json:"ip"`
 	Port  int    `json:"port"`
-	Proto string `json:"proto"`
+	Proto string `json:"proto"` // the transport's aether.Protocol name: noise|quic|ws|grpc|tcp|tls
 	Scope string `json:"scope"` // public|lan|rfc1918
 }
 
@@ -191,10 +191,12 @@ func (a ReachAddress) String() string {
 }
 
 // DialAddress returns the protocol-appropriate address for dialing.
-// For WSS, this builds the full WebSocket URL. For other protocols,
-// it returns host:port (same as String()).
+// For the WebSocket transport ("ws", aether.ProtoWebSocket's name), this
+// builds the full wss:// URL the WebSocket dialer takes. For every other
+// protocol, the TLS bootstrap's "tls" included (its dialer takes the
+// host), it returns host:port (same as String()).
 func (a ReachAddress) DialAddress() string {
-	if a.Proto == "wss" {
+	if a.Proto == "ws" {
 		return fmt.Sprintf("wss://%s/mesh/ws", a.Host)
 	}
 	return a.String()
@@ -263,7 +265,7 @@ type LatencyRecord struct {
 	ToNode       string    `json:"toNode"`
 	RTTMs        int64     `json:"rttMs"`                  // Application RTT (gossip/data exchange latency)
 	InitialRTTMs int64     `json:"initialRttMs,omitempty"` // Network RTT (connection setup latency)
-	Transport    string    `json:"transport,omitempty"`    // "noise-udp" or "gossip-tls"
+	Transport    string    `json:"transport,omitempty"`    // the measured session's aether.Protocol name, e.g. "noise" or "tls"
 	MeasuredAt   time.Time `json:"measuredAt"`
 	ExpiresAt    time.Time `json:"expiresAt"`
 }
