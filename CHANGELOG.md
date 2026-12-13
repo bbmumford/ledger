@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.0](https://github.com/bbmumford/ledger/compare/v0.1.0...v0.2.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* ReachRecord.NATType and NATObserved are removed; read NATMapping and NATFiltering.
+* ledger's cache state store implements swarm's gossip StateStore and the whisper adapter goes, so nothing in ledger imports whisper
+
+### Features
+
+* ledger's cache state store implements swarm's gossip StateStore and the whisper adapter goes, so nothing in ledger imports whisper ([ca5dc51](https://github.com/bbmumford/ledger/commit/ca5dc5151521ffd6d97fd84bb0944e8d943c31b8))
+
+
+### Bug Fixes
+
+* ledger requires swarm v0.6.1, and go.mod and go.sum list what its packages build from, so it builds without a workspace ([60dfb85](https://github.com/bbmumford/ledger/commit/60dfb85eedbdd17c98d8a8a0d22a916655797405))
+
+
+### Code Refactoring
+
+* ReachRecord carries natMapping and natFiltering, and natType and natObserved go ([b6c770a](https://github.com/bbmumford/ledger/commit/b6c770a66347205dfd08ac4c7fbfd340ee4eaaad))
+
 ## [0.1.0](https://github.com/bbmumford/ledger/compare/v0.0.21...v0.1.0) (2026-11-26)
 
 
