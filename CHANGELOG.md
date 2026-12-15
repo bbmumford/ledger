@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/bbmumford/ledger/compare/v0.2.0...v0.3.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* DialAddress no longer builds a URL for Proto "wss".
+
+### Bug Fixes
+
+* DialAddress builds the WebSocket URL for "ws", the transport name every producer writes ([791a5a9](https://github.com/bbmumford/ledger/commit/791a5a98adaff0a5351dc897a3e8f90240fece0d))
+
 ## [0.2.0](https://github.com/bbmumford/ledger/compare/v0.1.0...v0.2.0) (2026-12-13)
 
 
